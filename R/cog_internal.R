@@ -17,7 +17,9 @@
 #' @keywords internal
 .cog_connect <- function() {
   path <- tempfile("cog-", fileext = ".duckdb")
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = path)
+  args <- list(dbdir = path)
+  if ("shared_home" %in% names(formals(duckdb::duckdb))) args$shared_home <- FALSE
+  con <- DBI::dbConnect(do.call(duckdb::duckdb, args))
   attr(con, "cog_scratch_path") <- path
   DBI::dbExecute(con, "SET threads = 2")
   DBI::dbExecute(con, "SET memory_limit = '1GB'")

@@ -212,8 +212,8 @@ test_that("Census income and individual-unit transfers use the documented scope"
   }
 })
 
-test_that("scratch databases are removed when their connection closes", {
-  con <- .cog_connect()
+test_that("scratch databases open quietly and are removed when their connection closes", {
+  expect_silent(con <- .cog_connect())
   path <- attr(con, "cog_scratch_path")
   DBI::dbExecute(con, "CREATE TABLE example AS SELECT 1 AS value")
   expect_true(file.exists(path))

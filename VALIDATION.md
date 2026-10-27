@@ -13,7 +13,7 @@ rows with annual item rows; those two record counts measure different units.
   direct historical mappings and income, transfer, health and expenditure
   definitions.
 - The separate source-count audit covers 155 finance and directory files.
-- The package test suite passed 150 assertions, and `R CMD check` returned
+- The package test suite passed 151 assertions, and `R CMD check` returned
   `Status: OK`. Vignette reader examples execute on clearly labeled synthetic
   records.
 
@@ -29,7 +29,7 @@ The S3 release has 323 files totaling 1,554,131,400 bytes. Fresh authenticated
 and anonymous downloads matched every release checksum and file size and
 passed all 336 snapshot checks.
 
-On 2026-10-27, version 0.2.0 installed from GitHub into a temporary R library
+On 2026-10-27, version 0.2.1 installed from GitHub into a temporary R library
 using authorized access to the private repository. Existing dependencies
 were reused. GitHub and AWS credentials were then disabled for a fresh S3
 download. Raw and harmonized property-tax reads passed for 2000 and 2024,
