@@ -1,0 +1,21 @@
+Package: cori.data.cog
+Type: Package
+Title: Access and Analyze Census of Governments Finance Data
+Version: 0.2.0
+Authors@R: person(c("Lindsey", "D."), "Elliott", email = "136476794+LDElliott@users.noreply.github.com", role = c("aut", "cre"))
+Description: Downloads official US Census Bureau government finance files,
+    preserves native records, and provides 576 harmonized financial
+    indicators using documented Census definitions.
+    Queries raw or harmonized local vintages by year,
+    government type and county. Includes source provenance and validation.
+URL: https://github.com/ruralinnovation/cori.data.cog
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: DBI, duckdb (>= 1.5.0), jsonlite
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown, here, pkgload
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+VignetteBuilder: knitr
+SystemsRequirements: AWS CLI v2 (optional, for authenticated S3 access)

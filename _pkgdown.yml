@@ -1,0 +1,23 @@
+template:
+  bootstrap: 5
+reference:
+- title: Financial indicators
+  contents:
+  - starts_with("get_government_")
+  - read_cog
+- title: Sources and metadata
+  contents:
+  - get_cog_codebook
+  - get_cog_directory
+  - get_cog_coverage
+  - read_cog_source
+- title: Local maintenance
+  contents:
+  - download_cog
+  - build_cog_local
+  - latest_cog_vintage
+  - validate_cog_snapshot
+  - compare_cog_willamette
+  - audit_cog_census
+  - download_cog_snapshot
+  - write_cog_to_s3

@@ -1,0 +1,17 @@
+{
+  "verified_date": "2026-10-27",
+  "bucket": "cori.data.cog",
+  "region": "us-east-1",
+  "vintage": "vintage_census_2026_07_v3",
+  "release_files": 323,
+  "bytes": 1554131400,
+  "verification": "Fresh authenticated download; all file sizes and MD5 checksums matched; all 336 structural checks passed.",
+  "latest_pointer_updated": true,
+  "anonymous_access_verified": true,
+  "anonymous_http_status": 200,
+  "bucket_policy_applied": true,
+  "public_access_verified_date": "2026-10-27",
+  "anonymous_release_files_verified": 323,
+  "anonymous_structural_checks_passed": 336,
+  "anonymous_bucket_listing_http_status": 403
+}

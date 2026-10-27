@@ -1,0 +1,62 @@
+# Local data, caches and output
+/data/
+/export/
+/docs/
+/cache/
+/legacy-development/
+*_cache/
+*_files/
+*.parquet
+*.duckdb*
+*.sqlite*
+*.rds
+*.RDS
+*.Rds
+*.gpkg
+*.shp
+*.rda
+*.RData
+*.zip
+*.tar.gz
+*.xlsx
+*.xls
+*.pdf
+*.html
+*.csv
+*.log
+*.Rcheck/
+*-Ex.R
+
+# Package dictionaries are source, not downloaded observations.
+!inst/extdata/*.csv
+
+# Local sessions and credentials
+.Rhistory
+.Rapp.history
+.Rprofile
+.Renviron
+.CARTOenv
+.Ruserdata
+.Rproj.user/
+*.Rproj
+.DS_Store
+.idea/
+.env
+.env.*
+.aws/
+.httr-oauth
+*.utf8.md
+*.knit.md
+
+# Keep concise validation evidence; regenerate detailed records locally.
+/validation/**
+!/validation/README.md
+!/validation/coverage.csv
+!/validation/structural_checks.csv
+!/validation/census_alignment_checks.csv
+!/validation/source_record_counts.csv
+!/validation/s3_release_files.csv
+!/validation/s3_release_summary.json
+
+# CORI administration and development review (local only)
+/.cori-admin/

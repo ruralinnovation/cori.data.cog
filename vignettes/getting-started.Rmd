@@ -1,0 +1,165 @@
+---
+title: "Working with Census government finance data"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Working with Census government finance data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(cori.data.cog)
+demo_dir <- cori.data.cog:::.cog_example_data()
+```
+
+`cori.data.cog` reads government finance data from the US Census Bureau.
+Use the raw layer to work with Census fields and item codes. Use the harmonized
+layer for 576 named indicators based on Willamette University's vocabulary,
+with documented corrections that follow Census definitions.
+
+Amounts are in **thousands of nominal dollars**. A value of 120 means $120,000.
+The package covers the available finance years, 1967 and 1970–2024. It does not
+include the separate government employment and organization surveys.
+
+## Choose an indicator
+
+The codebook lists each indicator's family, definition and Census inputs.
+Revenue includes taxes and service charges.
+
+```{r codebook}
+book <- get_cog_codebook(family = "taxes")
+book[book$variable %in% c("Property_Tax", "Total_Income_Taxes"),
+     c("variable", "description", "census_codes_or_formula")]
+```
+
+The examples below run on three **fictional governments** in a temporary
+example vintage. They show the actual reader and aggregation behavior without
+requiring a large download. Replace `demo_dir` with your local data directory
+when working with the Census release.
+
+## Read the raw and harmonized layers
+
+```{r property-tax}
+taxes <- get_government_taxes(
+  variables = "Property_Tax",
+  years = 2024,
+  data_dir = demo_dir
+)
+taxes[, c("government_name", "government_type", "variable", "value")]
+```
+
+Raw item files use Census codes. Property tax is `T01` in these files.
+
+```{r raw-tax}
+raw_taxes <- get_government_taxes(
+  layer = "raw",
+  variables = "T01",
+  years = 2024,
+  data_dir = demo_dir
+)
+raw_taxes[, c("government_name", "variable", "value", "flag")]
+```
+
+The raw result contains two records because the example district has no T01
+item. The harmonized result retains that district with a missing value.
+An absent item does not, on its own, establish a zero.
+
+Historical raw data through 2011 use published column names, such as
+`Property Tax`. Annual files from 2012 use item codes. The codebook includes
+both naming systems. Some historical categories have broader coverage than
+their later counterparts, particularly miscellaneous revenue and school
+transfers. Check `definition_notes` before comparing these across years.
+
+## Separate government types or aggregate to counties
+
+Entity rows distinguish counties, municipalities, townships, special districts
+and school districts. State and federal records remain available as entities
+but are excluded from county totals.
+
+```{r by-type}
+by_type <- get_government_taxes(
+  variables = "Property_Tax",
+  years = 2024,
+  aggregation = "government_type",
+  data_dir = demo_dir
+)
+by_type[, c("geoid", "government_type", "value", "n_records", "n_reported")]
+```
+
+```{r county}
+county <- get_government_taxes(
+  variables = "Property_Tax",
+  years = 2024,
+  aggregation = "county",
+  data_dir = demo_dir
+)
+county[, c("geoid", "value", "n_records", "n_reported")]
+```
+
+The county result is missing: three governments are included, but only two
+report property tax. Raw county totals use the same rule and count an absent
+item as missing for an included government. Raw entity reads still contain
+only observed records.
+
+These are unweighted sums of released records, not Census population estimates.
+They are not consolidated accounts: transfers can appear in more than one
+government's finances. A district's county of location may also differ from
+its service area. Historical county assignments use later directories, with
+the reference year recorded in each entity row.
+
+## Interpret income taxes and missing values
+
+Income taxes include individual income tax, T40, and corporation net-income
+tax, T41. Severance and other taxes remain separate categories.
+
+```{r income}
+income <- get_government_taxes(
+  variables = "Total_Income_Taxes",
+  years = 2024,
+  data_dir = demo_dir
+)
+income[, c("government_name", "value")]
+```
+
+Within an indicator, sums ignore missing components unless every component is
+missing. Across governments, missing values propagate to the total. These are
+different operations and have different purposes.
+
+Willamette's structural-zero interpretation is appropriate when a government
+has no relevant tax, service or instrument. This package preserves Census
+missingness so that the decision can be made with that context. It does not
+add inflation adjustments, population normalization or research categories.
+
+## Use the complete release
+
+A prepared S3 release can be downloaded once and read locally. The download
+checks every file against its release manifest before exposing the cache.
+Public access requires the bucket's public-read policy; authenticated access
+uses `anonymous = FALSE` and AWS credentials available to R.
+
+```{r prepared-release, eval=FALSE}
+download_cog_snapshot(data_dir = "data/cog")
+```
+
+Building from Census downloads requires several gigabytes of local storage.
+These two commands are intentionally not executed when rendering the vignette.
+A completed vintage is immutable; choose a new name when updating the sources.
+
+```{r build, eval=FALSE}
+download_cog(source_dir = "data/sources")
+build_cog_local(
+  source_dir = "data/sources",
+  data_dir = "data/cog",
+  vintage = "census_2026_07_v3"
+)
+```
+
+Filter years, indicators and county FIPS codes before collecting data. Reads
+that exceed `max_rows` stop with an explanation; they never truncate results.
+The repository's methodology and validation reports document the source
+vintage, Census definition corrections and remaining differences from Willamette.
+
+```{r cleanup, include=FALSE}
+unlink(demo_dir, recursive = TRUE)
+```

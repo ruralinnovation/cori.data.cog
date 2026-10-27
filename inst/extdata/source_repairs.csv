@@ -1,0 +1,2 @@
+file,original,replacement,reason,source_id
+IndFin12a.Txt,"""MORGAN COUNTY SOLID WASTE DISTRICT"""",""2""","""MORGAN COUNTY SOLID WASTE DISTRICT"",""2""",Remove one duplicated closing quote in the published Name field; without this repair all subsequent columns shift left.,154055104

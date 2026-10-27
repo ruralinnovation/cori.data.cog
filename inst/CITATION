@@ -1,0 +1,16 @@
+# Package citation ----
+version <- if (is.null(meta)) "0.2.0" else meta$Version
+
+bibentry(
+  bibtype = "Manual",
+  title = "cori.data.cog: Raw and harmonized Census government finance data",
+  author = person(given = c("L.", "D."), family = "Elliott"),
+  year = "2026",
+  note = paste("R package version", version),
+  url = "https://github.com/ruralinnovation/cori.data.cog",
+  textVersion = paste0(
+    "Elliott, L. D. (2026). cori.data.cog: Raw and harmonized Census ",
+    "government finance data (Version ", version, ") [R package]. ",
+    "https://github.com/ruralinnovation/cori.data.cog"
+  )
+)
