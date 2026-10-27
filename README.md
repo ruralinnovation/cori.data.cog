@@ -183,8 +183,16 @@ Within a harmonized sum, missing components are skipped unless all are
 missing. Across governments, a missing included value makes the aggregate
 missing. `n_records` and `n_reported` show the number included and reporting.
 
-Filter years, indicators and counties before requesting large results.
-Readers stop at `max_rows`, one million by default, without truncating data.
+All readers return the complete requested result by default (`max_rows = Inf`).
+There is no row cap or silent truncation. If you set a finite `max_rows`, an
+oversized request stops with its row count instead of returning partial data.
+
+Large government-level extracts can require substantial memory. Request
+`aggregation = "county"` directly when county totals are needed; aggregation
+happens before data enter R. For complete entity extracts that do not fit in
+memory, save smaller year/indicator batches. See the
+[county aggregation and large-query walkthrough](vignettes/getting-started.Rmd)
+for examples covering all six financial readers.
 
 ------------------------------------------------------------------------
 
@@ -203,6 +211,13 @@ download_cog_snapshot(vintage = "census_2026_07_v3")
 Readers use the downloaded snapshot. Run `download_cog_snapshot()` again to
 check for a newer release; a reader call does not automatically refresh it.
 
+Downloads report completed files and verified megabytes. If a download stops,
+run the same command again: verified files are reused, and incomplete files
+are downloaded again. Each transfer gets up to three attempts. Use
+`quiet = TRUE` to hide progress or `max_attempts` to change the retry count.
+The local release becomes available only after all files pass validation.
+Use an explicit vintage to resume that same release if a newer one appears.
+
 ------------------------------------------------------------------------
 
 ## Source and methodology
@@ -210,7 +225,8 @@ check for a newer release; a reader call does not automatically refresh it.
 Data come from the [US Census Bureau government finance program](https://www.census.gov/programs-surveys/gov-finances.html).
 The package retains raw records and calculates harmonized indicators using
 explicit formulas. Each release records its source files, checksums,
-definitions and coverage.
+definitions and coverage. Financial concepts and item codes are described in
+the [Census Government Finance and Employment Classification Manual (2006)](https://www2.census.gov/programs-surveys/govs/about/2006_classification_manual.pdf).
 
 We thank Willamette University for their thoughtful harmonization of the
 Census of Governments data files.
@@ -223,7 +239,7 @@ aggregation rules, and [Validation](VALIDATION.md) for release checks.
 ## Citation
 
 Elliott, L. D. (2026). *cori.data.cog: Raw and harmonized Census government
-finance data* (Version 0.2.0) [R package].
+finance data* (Version 0.2.1) [R package].
 https://github.com/ruralinnovation/cori.data.cog
 
 ```r

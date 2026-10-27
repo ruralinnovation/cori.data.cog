@@ -13,7 +13,7 @@ get_government_revenue(
   aggregation = c("entity", "county", "government_type"),
   data_dir = "data/cog",
   vintage = "latest",
-  max_rows = 1e+06
+  max_rows = Inf
 )
 }
 \arguments{
@@ -35,8 +35,10 @@ The latter returns county totals separately for each government type.}
 
 \item{vintage}{Release name or \code{"latest"}.}
 
-\item{max_rows}{Maximum rows to collect in R. Narrow filters or deliberately
-increase this limit for large queries. No rows are silently truncated.}
+\item{max_rows}{Optional maximum rows to collect in R. The default \code{Inf}
+returns the complete requested result without a row cap. A finite limit
+stops an oversized query without truncation. Large results must fit in
+memory; use narrower queries or export batches when needed.}
 }
 \value{
 A tidy data frame; see \code{\link[=read_cog]{read_cog()}} for columns and aggregation rules.

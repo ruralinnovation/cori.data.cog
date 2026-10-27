@@ -50,6 +50,21 @@ test_that("query collection refuses an oversized result without truncation", {
   expect_equal(nrow(.cog_collect(con, "SELECT * FROM range(10)", 10)), 10)
 })
 
+test_that("all financial and source readers return uncapped results by default", {
+  readers <- list(get_government_revenue, get_government_expenditures,
+    get_government_taxes, get_government_service_charges, get_government_debt,
+    get_government_assets, read_cog, read_cog_source, get_cog_directory)
+  for (reader in readers) expect_identical(formals(reader)$max_rows, quote(Inf))
+  con <- .cog_connect()
+  on.exit(.cog_disconnect(con))
+  out <- .cog_collect(con, "SELECT i FROM range(1000001) AS x(i)", Inf)
+  expect_equal(nrow(out), 1000001)
+  expect_equal(as.numeric(out$i[c(1, nrow(out))]), c(0, 1000000))
+  for (invalid in list(NULL, NA_real_, 0, -Inf, "Inf", c(1, 2))) {
+    expect_error(.cog_collect(con, "SELECT 1", invalid), "positive number or Inf")
+  }
+})
+
 test_that("entity and county readers retain missingness and separate government types", {
   root <- tempfile()
   out <- file.path(root, "data_processed", "vintage_test")

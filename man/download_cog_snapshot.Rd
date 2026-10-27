@@ -9,7 +9,9 @@ download_cog_snapshot(
   vintage = "latest",
   s3_bucket = "cori.data.cog",
   region = "us-east-1",
-  anonymous = TRUE
+  anonymous = TRUE,
+  quiet = FALSE,
+  max_attempts = 3L
 )
 }
 \arguments{
@@ -22,6 +24,10 @@ download_cog_snapshot(
 \item{region}{AWS region.}
 
 \item{anonymous}{Use public HTTPS access. Set \code{FALSE} for authenticated AWS CLI access.}
+
+\item{quiet}{Suppress download progress and retry messages.}
+
+\item{max_attempts}{Maximum transfer attempts per file, including the first attempt.}
 }
 \value{
 The completed local vintage directory, invisibly.
@@ -31,6 +37,16 @@ Downloads a complete release into the same local layout used by \code{\link[=rea
 Every file is checked against the release manifest before the local latest
 pointer changes. Public access uses HTTPS and needs no AWS credentials.
 Authenticated access uses credentials available to the AWS CLI in this R process.
+}
+\details{
+Progress reports completed files and verified bytes. Interrupted downloads
+retain verified files in a \code{.downloading} directory beside the final release.
+Run the same command again to resume. Incomplete or damaged files are
+downloaded again in full; recovery does not resume partway through a file.
+A changed source or manifest cannot be mixed with a partial release.
+Only one download can write to a data directory at a time. Use a local disk
+with file-lock support. The transfer timeout is at least 300 seconds, and the
+previous R timeout option is restored on exit.
 }
 \examples{
 \dontrun{

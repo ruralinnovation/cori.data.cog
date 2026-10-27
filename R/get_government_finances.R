@@ -9,7 +9,7 @@
 #' \dontrun{get_government_revenue(years = 2022, geoids = "50027")}
 get_government_revenue <- function(layer = c("harmonized", "raw"), variables = NULL, years = NULL,
   geoids = NULL, government_types = NULL, aggregation = c("entity", "county", "government_type"),
-  data_dir = "data/cog", vintage = "latest", max_rows = 1e+06) {
+  data_dir = "data/cog", vintage = "latest", max_rows = Inf) {
   layer <- match.arg(layer)
   dictionary <- get_cog_codebook(layer, "revenue", data_dir, vintage)
   if (is.null(variables))
@@ -31,7 +31,7 @@ get_government_revenue <- function(layer = c("harmonized", "raw"), variables = N
 #' \dontrun{get_government_expenditures(years = 2022, geoids = "50027")}
 get_government_expenditures <- function(layer = c("harmonized", "raw"), variables = NULL, years = NULL,
   geoids = NULL, government_types = NULL, aggregation = c("entity", "county", "government_type"),
-  data_dir = "data/cog", vintage = "latest", max_rows = 1e+06) {
+  data_dir = "data/cog", vintage = "latest", max_rows = Inf) {
   layer <- match.arg(layer)
   dictionary <- get_cog_codebook(layer, "expenditure", data_dir, vintage)
   if (is.null(variables))
@@ -53,7 +53,7 @@ get_government_expenditures <- function(layer = c("harmonized", "raw"), variable
 #' \dontrun{get_government_taxes(years = 2022, geoids = "50027")}
 get_government_taxes <- function(layer = c("harmonized", "raw"), variables = NULL, years = NULL,
   geoids = NULL, government_types = NULL, aggregation = c("entity", "county", "government_type"),
-  data_dir = "data/cog", vintage = "latest", max_rows = 1e+06) {
+  data_dir = "data/cog", vintage = "latest", max_rows = Inf) {
   layer <- match.arg(layer)
   dictionary <- get_cog_codebook(layer, "taxes", data_dir, vintage)
   if (is.null(variables))
@@ -75,7 +75,7 @@ get_government_taxes <- function(layer = c("harmonized", "raw"), variables = NUL
 #' \dontrun{get_government_service_charges(years = 2022, geoids = "50027")}
 get_government_service_charges <- function(layer = c("harmonized", "raw"), variables = NULL,
   years = NULL, geoids = NULL, government_types = NULL, aggregation = c("entity", "county",
-    "government_type"), data_dir = "data/cog", vintage = "latest", max_rows = 1e+06) {
+    "government_type"), data_dir = "data/cog", vintage = "latest", max_rows = Inf) {
   layer <- match.arg(layer)
   dictionary <- get_cog_codebook(layer, "service_charges", data_dir, vintage)
   if (is.null(variables))
@@ -97,7 +97,7 @@ get_government_service_charges <- function(layer = c("harmonized", "raw"), varia
 #' \dontrun{get_government_debt(years = 2022, geoids = "50027")}
 get_government_debt <- function(layer = c("harmonized", "raw"), variables = NULL, years = NULL,
   geoids = NULL, government_types = NULL, aggregation = c("entity", "county", "government_type"),
-  data_dir = "data/cog", vintage = "latest", max_rows = 1e+06) {
+  data_dir = "data/cog", vintage = "latest", max_rows = Inf) {
   layer <- match.arg(layer)
   dictionary <- get_cog_codebook(layer, "debt", data_dir, vintage)
   if (is.null(variables))
@@ -119,7 +119,7 @@ get_government_debt <- function(layer = c("harmonized", "raw"), variables = NULL
 #' \dontrun{get_government_assets(years = 2022, geoids = "50027")}
 get_government_assets <- function(layer = c("harmonized", "raw"), variables = NULL, years = NULL,
   geoids = NULL, government_types = NULL, aggregation = c("entity", "county", "government_type"),
-  data_dir = "data/cog", vintage = "latest", max_rows = 1e+06) {
+  data_dir = "data/cog", vintage = "latest", max_rows = Inf) {
   layer <- match.arg(layer)
   dictionary <- get_cog_codebook(layer, "assets", data_dir, vintage)
   if (is.null(variables))

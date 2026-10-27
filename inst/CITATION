@@ -1,5 +1,5 @@
 # Package citation ----
-version <- if (is.null(meta)) "0.2.0" else meta$Version
+version <- if (is.null(meta)) "0.2.1" else meta$Version
 
 bibentry(
   bibtype = "Manual",

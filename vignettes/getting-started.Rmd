@@ -14,18 +14,39 @@ demo_dir <- cori.data.cog:::.cog_example_data()
 ```
 
 `cori.data.cog` reads government finance data from the US Census Bureau.
-Use the raw layer to work with Census fields and item codes. Use the harmonized
-layer for 576 named indicators based on Willamette University's vocabulary,
-with documented corrections that follow Census definitions.
+Choose raw source fields or 576 harmonized financial indicators. Amounts are
+**thousands of nominal dollars**: a value of 120 means $120,000.
 
-Amounts are in **thousands of nominal dollars**. A value of 120 means $120,000.
-The package covers the available finance years, 1967 and 1970–2024. It does not
-include the separate government employment and organization surveys.
+The examples run on three **fictional governments** in a temporary vintage:
+a county government, a municipality and a special district. Replace
+`data_dir = demo_dir` with your downloaded data folder for Census observations.
+The complete release covers 1967 and 1970–2024.
 
-## Choose an indicator
+## Download the complete release
 
-The codebook lists each indicator's family, definition and Census inputs.
-Revenue includes taxes and service charges.
+```{r download, eval=FALSE}
+download_cog_snapshot(data_dir = "data/cog")
+```
+
+This downloads both raw and harmonized data from S3 without AWS credentials.
+It verifies each file against the release manifest. The download has no row
+limit. The package reads your downloaded files when you request indicators.
+This network step is not executed when building the vignette.
+
+## Choose indicators
+
+All six financial readers support the same filters and aggregation choices.
+Omitting `variables` returns every indicator in the selected financial family.
+Omitting `years` selects every available year.
+
+| Function | Financial family |
+|---|---|
+| `get_government_revenue()` | Revenue, including taxes and service charges |
+| `get_government_expenditures()` | Expenditure |
+| `get_government_taxes()` | Taxes |
+| `get_government_service_charges()` | Service charges |
+| `get_government_debt()` | Debt |
+| `get_government_assets()` | Cash and security holdings |
 
 ```{r codebook}
 book <- get_cog_codebook(family = "taxes")
@@ -33,14 +54,14 @@ book[book$variable %in% c("Property_Tax", "Total_Income_Taxes"),
      c("variable", "description", "census_codes_or_formula")]
 ```
 
-The examples below run on three **fictional governments** in a temporary
-example vintage. They show the actual reader and aggregation behavior without
-requiring a large download. Replace `demo_dir` with your local data directory
-when working with the Census release.
+Results are long: each indicator appears in its own row with a `variable`
+name and a `value`. Revenue contains taxes and service charges, and
+financial totals can overlap their components. Do not add all indicators
+together or sum results across overlapping families.
 
-## Read the raw and harmonized layers
+## Read individual governments
 
-```{r property-tax}
+```{r entity}
 taxes <- get_government_taxes(
   variables = "Property_Tax",
   years = 2024,
@@ -49,9 +70,12 @@ taxes <- get_government_taxes(
 taxes[, c("government_name", "government_type", "variable", "value")]
 ```
 
-Raw item files use Census codes. Property tax is `T01` in these files.
+The default `aggregation = "entity"` keeps governments separate. Raw records
+use Census item codes from 2012 onward and historical field names through
+2011. Property tax is `T01` in the modern files and `Property Tax` in the
+historical tables.
 
-```{r raw-tax}
+```{r raw-entity}
 raw_taxes <- get_government_taxes(
   layer = "raw",
   variables = "T01",
@@ -61,23 +85,74 @@ raw_taxes <- get_government_taxes(
 raw_taxes[, c("government_name", "variable", "value", "flag")]
 ```
 
-The raw result contains two records because the example district has no T01
-item. The harmonized result retains that district with a missing value.
-An absent item does not, on its own, establish a zero.
+Only two example governments have a T01 item. The raw entity result contains
+those two records; the harmonized result retains the district with a missing
+value. An absent item does not establish a zero.
 
-Historical raw data through 2011 use published column names, such as
-`Property Tax`. Annual files from 2012 use item codes. The codebook includes
-both naming systems. Some historical categories have broader coverage than
-their later counterparts, particularly miscellaneous revenue and school
-transfers. Check `definition_notes` before comparing these across years.
+## Aggregate every financial family to counties
 
-## Separate government types or aggregate to counties
+Set `aggregation = "county"` in any financial reader. These calls return all
+indicators in each family, with one row per county, year and indicator.
 
-Entity rows distinguish counties, municipalities, townships, special districts
-and school districts. State and federal records remain available as entities
-but are excluded from county totals.
+```{r county-families}
+county_revenue <- get_government_revenue(
+  years = 2024, aggregation = "county", data_dir = demo_dir
+)
+county_expenditures <- get_government_expenditures(
+  years = 2024, aggregation = "county", data_dir = demo_dir
+)
+county_taxes <- get_government_taxes(
+  years = 2024, aggregation = "county", data_dir = demo_dir
+)
+county_service_charges <- get_government_service_charges(
+  years = 2024, aggregation = "county", data_dir = demo_dir
+)
+county_debt <- get_government_debt(
+  years = 2024, aggregation = "county", data_dir = demo_dir
+)
+county_assets <- get_government_assets(
+  years = 2024, aggregation = "county", data_dir = demo_dir
+)
+```
 
-```{r by-type}
+Filter the same way in each call. For example, select two tax indicators and
+one county using its five-character FIPS code:
+
+```{r county-selected}
+county <- get_government_taxes(
+  variables = c("Property_Tax", "Total_Income_Taxes"),
+  years = 2024,
+  geoids = "50027",
+  aggregation = "county",
+  data_dir = demo_dir
+)
+county[, c("geoid", "year", "variable", "value", "n_records", "n_reported")]
+```
+
+The example property-tax total is missing: three governments are included,
+but only two report the item. `n_records` counts included governments and
+`n_reported` counts nonmissing values. Inspect these before interpreting totals.
+The same rule applies to revenue, expenditures, service charges, debt and assets.
+
+```{r county-coverage}
+county$complete_reporting <- county$n_reported == county$n_records
+county[, c("geoid", "variable", "complete_reporting")]
+```
+
+A county total includes county, municipal, township, special-district and
+school-district governments with an assigned county FIPS. State and federal
+records remain available as entities but are excluded from county aggregates.
+These are unweighted sums of released records, not Census population estimates
+or consolidated accounts. Transfers can appear in several governments'
+finances, and a district may serve more than its county of location.
+
+### Separate government types
+
+Use `aggregation = "government_type"` to retain a separate county total for
+each type. The example below uses taxes; the same argument works in all six
+financial readers.
+
+```{r county-types}
 by_type <- get_government_taxes(
   variables = "Property_Tax",
   years = 2024,
@@ -87,79 +162,135 @@ by_type <- get_government_taxes(
 by_type[, c("geoid", "government_type", "value", "n_records", "n_reported")]
 ```
 
-```{r county}
-county <- get_government_taxes(
+**County governments** and **all governments located in a county** are different
+populations. To select only the county government, use `government_types = "1"`.
+This intentionally changes the scope; it does not fill missing reports from
+other government types.
+
+```{r county-government}
+county_government <- get_government_taxes(
   variables = "Property_Tax",
   years = 2024,
+  government_types = "1",
   aggregation = "county",
   data_dir = demo_dir
 )
-county[, c("geoid", "value", "n_records", "n_reported")]
+county_government[, c("geoid", "value", "n_records", "n_reported")]
 ```
 
-The county result is missing: three governments are included, but only two
-report property tax. Raw county totals use the same rule and count an absent
-item as missing for an included government. Raw entity reads still contain
-only observed records.
+### Aggregate raw indicators
 
-These are unweighted sums of released records, not Census population estimates.
-They are not consolidated accounts: transfers can appear in more than one
-government's finances. A district's county of location may also differ from
-its service area. Historical county assignments use later directories, with
-the reference year recorded in each entity row.
+County and government-type aggregation also work with `layer = "raw"`.
+An absent item counts as missing for an included government in raw aggregates.
+Raw entity reads continue to contain only observed items.
 
-## Interpret income taxes and missing values
+```{r raw-county}
+raw_county <- get_government_taxes(
+  layer = "raw", variables = "T01", years = 2024,
+  aggregation = "county", data_dir = demo_dir
+)
+raw_county[, c("geoid", "variable", "value", "n_records", "n_reported")]
+```
 
-Income taxes include individual income tax, T40, and corporation net-income
-tax, T41. Severance and other taxes remain separate categories.
+Historical county assignments use later Census directories; inspect
+`geoid_reference_year` and `get_cog_coverage()` for geographic limits.
+Financial definitions also change across source periods. Read the codebook's
+`definition_notes` before interpreting long time series.
 
-```{r income}
-income <- get_government_taxes(
-  variables = "Total_Income_Taxes",
+## Request complete results
+
+There is **no default row cap**. All financial readers, `read_cog()`,
+`read_cog_source()` and `get_cog_directory()` use `max_rows = Inf` and return
+the complete requested result. They do not sample or truncate it.
+
+Long-format government data can be large. For the `census_2026_07_v3` release,
+all 2024 harmonized indicators in each family produce these row counts:
+
+| Family | Indicators | Government rows | County rows |
+|---|---:|---:|---:|
+| Revenue | 126 | 3,089,520 | 387,450 |
+| Expenditure | 296 | 7,257,920 | 910,200 |
+| Taxes | 31 | 760,120 | 95,325 |
+| Service charges | 21 | 514,920 | 64,575 |
+| Debt | 134 | 3,285,680 | 412,050 |
+| Assets | 20 | 490,400 | 61,500 |
+
+These counts include missing values. A census year can have more governments
+than an annual sample year, and multiple years increase the result further.
+The downloaded Parquet files are compressed; the resulting R data frame can
+require substantially more memory.
+
+County aggregation runs in DuckDB before the result enters R. If county totals
+are your goal, request them directly instead of loading all governments and
+then summing in R. If you need individual governments, keep entity aggregation
+and retrieve them in manageable groups when necessary.
+
+You may set an optional limit yourself. When exceeded, the function stops with
+the requested row count; it does not return a partial result.
+
+```{r optional-limit}
+bounded <- get_government_taxes(
   years = 2024,
-  data_dir = demo_dir
+  aggregation = "county",
+  data_dir = demo_dir,
+  max_rows = 1000
 )
-income[, c("government_name", "value")]
+nrow(bounded)
 ```
 
-Within an indicator, sums ignore missing components unless every component is
-missing. Across governments, missing values propagate to the total. These are
-different operations and have different purposes.
+### Save large extracts in smaller pieces
 
-Willamette's structural-zero interpretation is appropriate when a government
-has no relevant tax, service or instrument. This package preserves Census
-missingness so that the decision can be made with that context. It does not
-add inflation adjustments, population normalization or research categories.
+Every requested row is still available when you split a query. This example
+saves two expenditure indicators one indicator and year at a time. Replace the reader
+and codebook family to use revenue, taxes, service charges, debt or assets.
+For county totals, change `aggregation` to `"county"`.
 
-## Use the complete release
+```{r batch-export}
+selected_years <- 2024
+selected_variables <- c("Total_Expenditure", "Direct_General_Expend")
+output_dir <- tempfile("cog-expenditure-extract-")
+dir.create(output_dir)
 
-A prepared S3 release can be downloaded once and read locally. The download
-checks every file against its release manifest before exposing the cache.
-Public access requires the bucket's public-read policy; authenticated access
-uses `anonymous = FALSE` and AWS credentials available to R.
-
-```{r prepared-release, eval=FALSE}
-download_cog_snapshot(data_dir = "data/cog")
+for (year in selected_years) {
+  for (variable in selected_variables) {
+    piece <- get_government_expenditures(
+      years = year,
+      variables = variable,
+      aggregation = "entity",
+      data_dir = demo_dir
+    )
+    utils::write.csv(
+      piece,
+      file.path(output_dir, paste0(year, "_", variable, ".csv")),
+      row.names = FALSE
+    )
+    rm(piece)
+  }
+}
+length(list.files(output_dir))
 ```
 
-Building from Census downloads requires several gigabytes of local storage.
-These two commands are intentionally not executed when rendering the vignette.
-A completed vintage is immutable; choose a new name when updating the sources.
+To export the entire expenditure family, set `selected_variables` to
+`get_cog_codebook(family = "expenditure")$variable` and choose the required
+years. Use a persistent output folder for your own extracts. Saving each piece before
+reading the next avoids holding the entire extract in R at once. Combining all
+pieces into one data frame later requires enough memory for the complete result.
+Removing the package's row cap does not remove your computer's memory limits.
 
-```{r build, eval=FALSE}
-download_cog(source_dir = "data/sources")
-build_cog_local(
-  source_dir = "data/sources",
-  data_dir = "data/cog",
-  vintage = "census_2026_07_v3"
-)
-```
+## Source and methodology
 
-Filter years, indicators and county FIPS codes before collecting data. Reads
-that exceed `max_rows` stop with an explanation; they never truncate results.
-The repository's methodology and validation reports document the source
-vintage, Census definition corrections and remaining differences from Willamette.
+The [Census Government Finance and Employment Classification Manual (2006)](https://www2.census.gov/programs-surveys/govs/about/2006_classification_manual.pdf)
+explains the financial concepts, item codes and government classifications.
+The package's source manifests and codebooks record the definitions used for
+each release, including later classification changes.
+
+Missing source items remain missing. Within a harmonized sum, missing components
+are skipped unless all are missing; across governments, missing included values
+propagate to the total. A structural zero may be appropriate when supporting
+information establishes that no relevant tax, service or instrument exists.
+The package leaves that decision to the researcher and adds no population
+normalization, inflation adjustment or research categories.
 
 ```{r cleanup, include=FALSE}
-unlink(demo_dir, recursive = TRUE)
+unlink(c(demo_dir, output_dir), recursive = TRUE)
 ```

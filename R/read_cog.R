@@ -14,8 +14,10 @@
 #'   The latter returns county totals separately for each government type.
 #' @param data_dir Local COG data root.
 #' @param vintage Release name or `"latest"`.
-#' @param max_rows Maximum rows to collect in R. Narrow filters or deliberately
-#'   increase this limit for large queries. No rows are silently truncated.
+#' @param max_rows Optional maximum rows to collect in R. The default `Inf`
+#'   returns the complete requested result without a row cap. A finite limit
+#'   stops an oversized query without truncation. Large results must fit in
+#'   memory; use narrower queries or export batches when needed.
 #' @return A data frame with `year`, `variable`, `value`, and government or
 #'   county identifiers. Entity rows include source identifiers and provenance.
 #'   Aggregated rows include `n_records` and `n_reported`; any missing included
@@ -34,7 +36,7 @@
 #' }
 read_cog <- function(layer = c("harmonized", "raw"), variables = NULL, years = NULL, geoids = NULL,
   government_types = NULL, aggregation = c("entity", "county", "government_type"), data_dir = "data/cog",
-  vintage = "latest", max_rows = 1e+06) {
+  vintage = "latest", max_rows = Inf) {
   layer <- match.arg(layer)
   aggregation <- match.arg(aggregation)
   path <- .cog_snapshot(data_dir, vintage)
@@ -171,11 +173,14 @@ read_cog <- function(layer = c("harmonized", "raw"), variables = NULL, years = N
 #' Collect a bounded query
 #' @keywords internal
 .cog_collect <- function(con, query, max_rows) {
-  if (length(max_rows) != 1 || is.na(max_rows) || max_rows < 1)
-    stop("max_rows must be positive.")
-  n <- DBI::dbGetQuery(con, paste0("SELECT count(*) n FROM (", query, ")"))$n
-  if (n > max_rows)
-    stop("Query would return ", n, " rows; narrow years, variables or geoids, or increase max_rows explicitly.")
+  if (!is.numeric(max_rows) || length(max_rows) != 1 || is.na(max_rows) || max_rows < 1)
+    stop("max_rows must be a positive number or Inf.")
+  if (is.finite(max_rows)) {
+    n <- DBI::dbGetQuery(con, paste0("SELECT count(*) n FROM (", query, ")"))$n
+    if (n > max_rows)
+      stop("Query would return ", n, " rows, exceeding max_rows = ", max_rows,
+        ". Narrow the request or use max_rows = Inf to collect the complete result.")
+  }
   return(DBI::dbGetQuery(con, query))
 }
 
@@ -191,7 +196,7 @@ read_cog <- function(layer = c("harmonized", "raw"), variables = NULL, years = N
 #' @return A data frame containing the native Census fields.
 #' @export
 read_cog_source <- function(year, part = c("a", "b", "c"), data_dir = "data/cog", vintage = "latest",
-  max_rows = 1e+06) {
+  max_rows = Inf) {
   part <- match.arg(part)
   if (length(year) != 1 || is.na(year) || !grepl("^[0-9]{4}$", as.character(year)))
     stop("Supply one source year.")
@@ -211,7 +216,7 @@ read_cog_source <- function(year, part = c("a", "b", "c"), data_dir = "data/cog"
 #' @inheritParams read_cog
 #' @return Directory records, including original directory lines for item years.
 #' @export
-get_cog_directory <- function(years = NULL, data_dir = "data/cog", vintage = "latest", max_rows = 1e+06) {
+get_cog_directory <- function(years = NULL, data_dir = "data/cog", vintage = "latest", max_rows = Inf) {
   path <- .cog_snapshot(data_dir, vintage)
   con <- .cog_connect()
   on.exit(.cog_disconnect(con), add = TRUE)
