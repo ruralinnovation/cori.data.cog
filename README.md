@@ -229,7 +229,9 @@ definitions and coverage. Financial concepts and item codes are described in
 the [Census Government Finance and Employment Classification Manual (2006)](https://www2.census.gov/programs-surveys/govs/about/2006_classification_manual.pdf).
 
 We thank Willamette University for their thoughtful harmonization of the
-Census of Governments data files.
+Census of Governments data files. Their work informed our approach to
+harmonizing indicators across years using consistent definitions, while
+accounting for changes in Census reporting.
 
 See [Methodology](METHODOLOGY.md) for source definitions, geography and
 aggregation rules, and [Validation](VALIDATION.md) for release checks.
