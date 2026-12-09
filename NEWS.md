@@ -4,6 +4,7 @@
   `get_cog_codebook()`, preserving its default variable-table output.
 * Add `get_attribution()` with Census source and CORI Rural Dataverse
   descriptions and links.
+* Add a pkgdown reference site configuration and build workflow.
 
 # cori.data.cog 0.2.1
 
