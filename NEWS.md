@@ -1,3 +1,10 @@
+# Development version
+
+* Add methodology, a complete function reference and a combined view to
+  `get_cog_codebook()`, preserving its default variable-table output.
+* Add `get_attribution()` with Census source and CORI Rural Dataverse
+  descriptions and links.
+
 # cori.data.cog 0.2.1
 
 * Report download progress, retry failed transfers and resume interrupted

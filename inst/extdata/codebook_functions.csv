@@ -1,0 +1,21 @@
+function,category,description
+get_attribution,Documentation,"Describe the Census source and CORI Rural Dataverse project, with source and project links."
+get_cog_codebook,Documentation,"Read indicator definitions, a short methodology and the complete public function reference."
+get_cog_coverage,Documentation,Inspect annual source counts and county assignment coverage for a local vintage.
+latest_cog_vintage,Documentation,Identify the latest completed vintage in a local data directory.
+get_cog_directory,Readers,"Read government identifiers, names and geographic information."
+get_government_assets,Readers,"Read cash and security holdings by government, county or county and government type."
+get_government_debt,Readers,"Read debt indicators by government, county or county and government type."
+get_government_expenditures,Readers,"Read expenditures by government, county or county and government type."
+get_government_revenue,Readers,"Read revenue, including taxes and service charges, by government, county or county and government type."
+get_government_service_charges,Readers,"Read service charges by government, county or county and government type."
+get_government_taxes,Readers,"Read taxes by government, county or county and government type."
+read_cog,Readers,Read raw or harmonized indicators across financial families with shared filters and aggregation choices.
+read_cog_source,Readers,Read native Census source tables and retained source fields for one year.
+download_cog_snapshot,Downloads,"Download and validate a prepared release from S3, with progress, retries and recovery."
+download_cog,Source builds,"Download, verify and extract the official Census archives pinned by the package source manifest."
+build_cog_local,Source builds,Build a local raw and harmonized vintage from downloaded Census source files.
+validate_cog_snapshot,Validation,"Check a local vintage for schema, entity-key, record-count and source-code consistency."
+audit_cog_census,Validation,"Check source retention, historical mappings and financial definitions against Census files."
+compare_cog_willamette,Validation,Compare a local harmonized vintage with a supplied comparison dataset and write diagnostic files.
+write_cog_to_s3,Publishing,Upload a new validated vintage to S3 and verify it before updating the release pointer; requires authenticated AWS access.

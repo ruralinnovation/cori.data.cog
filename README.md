@@ -60,7 +60,8 @@ stored; use the same folder in subsequent calls if you change the default.
 | `get_government_debt()` | Debt indicators |
 | `get_government_assets()` | Cash and security holdings |
 | `read_cog()` | Indicators across financial families |
-| `get_cog_codebook()` | Variable definitions, units and source formulas |
+| `get_cog_codebook()` | Variable definitions, methodology and available functions |
+| `get_attribution()` | Census source and CORI Rural Dataverse attribution and links |
 | `get_cog_directory()` | Government identifiers and geographic information |
 | `get_cog_coverage()` | Annual record counts and county assignment coverage |
 
@@ -69,6 +70,22 @@ Financial readers share `layer`, `variables`, `years`, `geoids`,
 Results use tidy, long format, with `year`, `variable` and `value` alongside
 government or county identifiers. Aggregate results also include
 `n_records` and `n_reported`.
+
+Explore the package reference without downloading data:
+
+```r
+get_cog_codebook(section = "methodology")
+get_cog_codebook(section = "functions")
+book <- get_cog_codebook(family = "taxes", section = "all")
+book$variables
+get_attribution()
+```
+
+The default codebook call still returns the variable table. The `"all"` option
+adds methodology and the complete public function reference in a named list.
+`get_attribution()` describes the Census source and the package's place in
+CORI's [Rural Dataverse](https://dataverse.ruralinnovation.us/).
+
 
 ------------------------------------------------------------------------
 

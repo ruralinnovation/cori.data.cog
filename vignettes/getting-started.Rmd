@@ -59,6 +59,37 @@ name and a `value`. Revenue contains taxes and service charges, and
 financial totals can overlap their components. Do not add all indicators
 together or sum results across overlapping families.
 
+## Read the methodology and function reference
+
+The codebook also provides a short methodology and a reference for every
+public function. These describe the installed package and need no download.
+The default call continues to return the indicator table used above.
+
+```{r package-reference}
+methodology <- get_cog_codebook(section = "methodology")
+knitr::kable(methodology[methodology$topic %in% c("Harmonization", "Missing values"), ])
+functions <- get_cog_codebook(section = "functions")
+knitr::kable(functions[functions$category == "Readers", ])
+```
+
+Use `section = "all"` to keep the selected indicators, methodology and function
+reference together. Family and vintage filters apply to the indicator table.
+
+```{r complete-codebook}
+reference <- get_cog_codebook(family = "taxes", section = "all")
+names(reference)
+```
+
+For source and project attribution, including the Rural Dataverse link:
+
+```{r attribution}
+attribution <- get_attribution()
+cat(attribution$source, attribution$scope, attribution$project, sep = "\n\n")
+attribution$links["rural_dataverse"]
+```
+
+Use `citation("cori.data.cog")` for the package's bibliographic citation.
+
 ## Read individual governments
 
 ```{r entity}
