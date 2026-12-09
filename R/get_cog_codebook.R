@@ -8,12 +8,32 @@
 #' @param family Optional financial family filter.
 #' @param data_dir Optional local data root. Supply this to use a vintage's dictionary.
 #' @param vintage Release name or `"latest"`.
-#' @return A data frame with variable, family, description, units and source formula.
+#' @param section Which part of the codebook to return: `"variables"` (the default),
+#'   `"methodology"`, `"functions"`, or `"all"`.
+#' @return For `"variables"`, a data frame with variable, family, description,
+#'   units, source formula and source functions. For `"methodology"`, a data frame
+#'   with `topic` and `description`. For `"functions"`, a data frame with
+#'   `function`, `category` and `description`, covering every exported function.
+#'   For `"all"`, a list containing those three data frames.
+#' @details
+#' Layer, family and vintage filters apply to the variable table. Methodology
+#' and function descriptions document the installed package and are available
+#' without downloading data. The methodology summarizes the package's
+#' source, harmonization, missing-value and aggregation rules; consult variable
+#' definitions and vintage coverage before comparing years.
+#' @seealso [get_attribution()], [get_cog_coverage()], [read_cog()]
 #' @export
 #' @examples
 #' get_cog_codebook(family = "taxes")
+#' get_cog_codebook(section = "methodology")
+#' get_cog_codebook(section = "functions")
+#' book <- get_cog_codebook(family = "taxes", section = "all")
+#' names(book)
 get_cog_codebook <- function(layer = c("harmonized", "raw"), family = NULL, data_dir = NULL,
-  vintage = "latest") {
+  vintage = "latest", section = c("variables", "methodology", "functions", "all")) {
+  section <- match.arg(section)
+  if (section %in% c("methodology", "functions"))
+    return(.cog_dictionary(paste0("codebook_", section, ".csv")))
   layer <- match.arg(layer)
   file <- paste0(layer, "_variables.csv")
   dta <- if (is.null(data_dir))
@@ -26,6 +46,10 @@ get_cog_codebook <- function(layer = c("harmonized", "raw"), family = NULL, data
     dta <- dta[dta$family %in% family, , drop = FALSE]
   }
   rownames(dta) <- NULL
+  if (section == "all") {
+    return(list(variables = dta, methodology = .cog_dictionary("codebook_methodology.csv"),
+      functions = .cog_dictionary("codebook_functions.csv")))
+  }
   return(dta)
 }
 

@@ -1,3 +1,5 @@
+url: https://ruralinnovation.github.io/cori.data.cog
+
 template:
   bootstrap: 5
 reference:
@@ -8,6 +10,7 @@ reference:
 - title: Sources and metadata
   contents:
   - get_cog_codebook
+  - get_attribution
   - get_cog_directory
   - get_cog_coverage
   - read_cog_source

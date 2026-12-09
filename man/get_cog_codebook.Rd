@@ -8,7 +8,8 @@ get_cog_codebook(
   layer = c("harmonized", "raw"),
   family = NULL,
   data_dir = NULL,
-  vintage = "latest"
+  vintage = "latest",
+  section = c("variables", "methodology", "functions", "all")
 )
 }
 \arguments{
@@ -19,15 +20,36 @@ get_cog_codebook(
 \item{data_dir}{Optional local data root. Supply this to use a vintage's dictionary.}
 
 \item{vintage}{Release name or \code{"latest"}.}
+
+\item{section}{Which part of the codebook to return: \code{"variables"} (the default),
+\code{"methodology"}, \code{"functions"}, or \code{"all"}.}
 }
 \value{
-A data frame with variable, family, description, units and source formula.
+For \code{"variables"}, a data frame with variable, family, description,
+units, source formula and source functions. For \code{"methodology"}, a data frame
+with \code{topic} and \code{description}. For \code{"functions"}, a data frame with
+\code{function}, \code{category} and \code{description}, covering every exported function.
+For \code{"all"}, a list containing those three data frames.
 }
 \description{
 Names in the harmonized layer follow Willamette; raw names follow Census.
 Revenue includes taxes and service charges. The codebook documents fields,
 not whether every field is reported by every government in every year.
 }
+\details{
+Layer, family and vintage filters apply to the variable table. Methodology
+and function descriptions document the installed package and are available
+without downloading data. The methodology summarizes the package's
+source, harmonization, missing-value and aggregation rules; consult variable
+definitions and vintage coverage before comparing years.
+}
 \examples{
 get_cog_codebook(family = "taxes")
+get_cog_codebook(section = "methodology")
+get_cog_codebook(section = "functions")
+book <- get_cog_codebook(family = "taxes", section = "all")
+names(book)
+}
+\seealso{
+\code{\link[=get_attribution]{get_attribution()}}, \code{\link[=get_cog_coverage]{get_cog_coverage()}}, \code{\link[=read_cog]{read_cog()}}
 }

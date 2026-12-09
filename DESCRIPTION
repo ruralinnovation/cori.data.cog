@@ -8,7 +8,9 @@ Description: Downloads official US Census Bureau government finance files,
     indicators using documented Census definitions.
     Queries raw or harmonized local vintages by year,
     government type and county. Includes source provenance and validation.
-URL: https://github.com/ruralinnovation/cori.data.cog
+URL: https://ruralinnovation.github.io/cori.data.cog,
+    https://github.com/ruralinnovation/cori.data.cog
+BugReports: https://github.com/ruralinnovation/cori.data.cog/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
